@@ -1,33 +1,33 @@
 {
-  "generated_at": "2026-11-28T23:53:00.008025+00:00",
+  "generated_at": "2026-11-29T06:20:30.682734+00:00",
   "repos": {
     "kcl2": {
       "repo": "ETQWFD/KCL2",
       "tag": "continuous",
       "name": "KCL2 Continuous Build",
       "prerelease": false,
-      "published_at": "2026-11-24T22:33:16Z",
+      "published_at": "2026-11-29T01:07:05Z",
       "html_url": "https://github.com/ETQWFD/KCL2/releases/tag/continuous",
-      "latest_downloads": 102,
-      "total_downloads": 102,
+      "latest_downloads": 25,
+      "total_downloads": 25,
       "assets": [
         {
           "name": "KCL2-portable.zip",
-          "download_count": 2,
-          "size": 2575619,
-          "updated_at": "2026-11-24T22:33:16Z"
+          "download_count": 3,
+          "size": 2576913,
+          "updated_at": "2026-11-29T01:07:03Z"
         },
         {
           "name": "KCL2.exe",
-          "download_count": 93,
-          "size": 5654528,
-          "updated_at": "2026-11-24T22:33:16Z"
+          "download_count": 21,
+          "size": 5655040,
+          "updated_at": "2026-11-29T01:07:04Z"
         },
         {
           "name": "KCL2DependencySetup.exe",
-          "download_count": 7,
+          "download_count": 1,
           "size": 146944,
-          "updated_at": "2026-11-24T22:33:15Z"
+          "updated_at": "2026-11-29T01:07:03Z"
         }
       ]
     },
@@ -38,8 +38,8 @@
       "prerelease": false,
       "published_at": "2026-10-27T10:07:30Z",
       "html_url": "https://github.com/ETQWFD/KCL-CE/releases/tag/v2.15.11-kcl.1",
-      "latest_downloads": 180,
-      "total_downloads": 222,
+      "latest_downloads": 186,
+      "total_downloads": 230,
       "assets": [
         {
           "name": "KCL-CE-2.15.11-kcl.1-arm64.exe",
@@ -61,7 +61,7 @@
         },
         {
           "name": "KCL-CE-2.15.11-kcl.1-x64.zip",
-          "download_count": 141,
+          "download_count": 147,
           "size": 80558897,
           "updated_at": "2026-10-27T10:07:28Z"
         }
@@ -75,7 +75,7 @@
       "published_at": "2026-10-21T14:18:30Z",
       "html_url": "https://github.com/ETQWFD/KCL-Mobile/releases/tag/continuous",
       "latest_downloads": 5,
-      "total_downloads": 135,
+      "total_downloads": 142,
       "assets": [
         {
           "name": "KCL-Mobile.apk",
