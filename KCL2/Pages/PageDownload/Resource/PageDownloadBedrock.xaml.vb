@@ -75,12 +75,12 @@ Public Class PageDownloadBedrock
         Return Nothing
     End Function
 
-    Private Sub BtnRefresh_Click() Handles BtnRefresh.Click
+    Private Sub BtnRefresh_Click(Sender As Object, Args As MouseButtonEventArgs) Handles BtnRefresh.Click
         RefreshStatus()
         Hint("状态已刷新。", HintType.Blue)
     End Sub
 
-    Private Sub BtnOpenRoot_Click() Handles BtnOpenRoot.Click
+    Private Sub BtnOpenRoot_Click(Sender As Object, Args As MouseButtonEventArgs) Handles BtnOpenRoot.Click
         Try
             Directory.CreateDirectory(ModBedrock.BedrockRoot)
             Process.Start(New ProcessStartInfo(ModBedrock.BedrockRoot) With {.UseShellExecute = True})
@@ -90,7 +90,7 @@ Public Class PageDownloadBedrock
     End Sub
 
     ''' <summary>从微软官方分发源下载安装包，再本地注册。</summary>
-    Private Sub BtnDownload_Click(Sender As Object, Args As RoutedEventArgs)
+    Private Sub BtnDownload_Click(Sender As Object, Args As MouseButtonEventArgs)
         Dim E As ModBedrock.BedrockEntry = EntryFromSender(Sender)
         If E Is Nothing Then Return
 
@@ -123,13 +123,13 @@ Public Class PageDownloadBedrock
                     End Sub)
     End Sub
 
-    Private Sub BtnFolder_Click(Sender As Object, Args As RoutedEventArgs)
+    Private Sub BtnFolder_Click(Sender As Object, Args As MouseButtonEventArgs)
         Dim E As ModBedrock.BedrockEntry = EntryFromSender(Sender)
         If E Is Nothing Then Return
         ModBedrock.OpenFolder(E)
     End Sub
 
-    Private Sub BtnLaunch_Click(Sender As Object, Args As RoutedEventArgs)
+    Private Sub BtnLaunch_Click(Sender As Object, Args As MouseButtonEventArgs)
         Dim E As ModBedrock.BedrockEntry = EntryFromSender(Sender)
         If E Is Nothing Then Return
         Dim Err As String = ModBedrock.Launch(E)
@@ -137,7 +137,7 @@ Public Class PageDownloadBedrock
         RefreshStatus()
     End Sub
 
-    Private Sub BtnUninstall_Click(Sender As Object, Args As RoutedEventArgs)
+    Private Sub BtnUninstall_Click(Sender As Object, Args As MouseButtonEventArgs)
         Dim E As ModBedrock.BedrockEntry = EntryFromSender(Sender)
         If E Is Nothing Then Return
         If MyMsgBox("确定要卸载 " & E.Name & " 吗？", "卸载确认", "卸载", "取消") <> 1 Then Return
@@ -146,7 +146,7 @@ Public Class PageDownloadBedrock
         RefreshStatus()
     End Sub
 
-    Private Sub BtnImport_Click(Sender As Object, Args As RoutedEventArgs)
+    Private Sub BtnImport_Click(Sender As Object, Args As MouseButtonEventArgs)
         Dim E As ModBedrock.BedrockEntry = EntryFromSender(Sender)
         If E Is Nothing Then Return
         Using Dlg As New System.Windows.Forms.OpenFileDialog

@@ -168,46 +168,56 @@ Public Module ModBedrock
         UwpVersionCache.Clear()
     End Sub
 
+    ''' <summary>最近一次解析失败的原因，给界面显示用。</summary>
+    Public LastResolveError As String = ""
+
     ''' <summary>把更新标识交给微软分发包服务，换回微软 CDN 上的真实下载地址。</summary>
     Public Function ResolveOfficialUrl(UpdateId As String) As String
         If String.IsNullOrWhiteSpace(UpdateId) Then Return ""
-        Try
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12
-            Dim Soap As String =
-                "<Envelope xmlns=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:a=\"http://www.w3.org/2005/08/addressing\" xmlns:u=\"http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd\">" &
-                "<Header><a:Action mustUnderstand=\"1\">http://www.microsoft.com/SoftwareDistribution/Server/ClientWebService/GetExtendedUpdateInfo2</a:Action>" &
-                "<a:To mustUnderstand=\"1\">https://fe3cr.delivery.mp.microsoft.com/ClientWebService/client.asmx/secured</a:To>" &
-                "<Security mustUnderstand=\"1\" xmlns=\"http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd\">" &
-                "<WindowsUpdateTicketsToken xmlns=\"http://schemas.microsoft.com/msus/2014/10/WindowsUpdateAuthorization\" u:id=\"ClientMSA\"></WindowsUpdateTicketsToken></Security></Header>" &
-                "<Body><GetExtendedUpdateInfo2 xmlns=\"http://www.microsoft.com/SoftwareDistribution/Server/ClientWebService\">" &
+        LastResolveError = ""
+        ' 分发包服务有两个入口，先用 cr，失败再换备用主机重试一次。
+        Dim Hosts As String() = {"fe3cr.delivery.mp.microsoft.com", "fe3.delivery.mp.microsoft.com"}
+        For Each Host As String In Hosts
+            Dim Endpoint As String = "https://" & Host & "/ClientWebService/client.asmx/secured"
+            Dim Soap As String = "<Envelope xmlns=""http://www.w3.org/2003/05/soap-envelope"" xmlns:a=""http://www.w3.org/2005/08/addressing"" xmlns:u=""http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd"">" &
+                "<Header><a:Action mustUnderstand=""1"">http://www.microsoft.com/SoftwareDistribution/Server/ClientWebService/GetExtendedUpdateInfo2</a:Action>" &
+                "<a:To mustUnderstand=""1"">" & Endpoint & "</a:To>" &
+                "<Security mustUnderstand=""1"" xmlns=""http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd"">" &
+                "<WindowsUpdateTicketsToken xmlns=""http://schemas.microsoft.com/msus/2014/10/WindowsUpdateAuthorization"" u:id=""ClientMSA""></WindowsUpdateTicketsToken></Security></Header>" &
+                "<Body><GetExtendedUpdateInfo2 xmlns=""http://www.microsoft.com/SoftwareDistribution/Server/ClientWebService"">" &
                 "<updateIDs><UpdateIdentity><UpdateID>" & UpdateId & "</UpdateID><RevisionNumber>1</RevisionNumber></UpdateIdentity></updateIDs>" &
                 "<infoTypes><XmlUpdateFragmentType>FileUrl</XmlUpdateFragmentType></infoTypes>" &
                 "<deviceAttributes>FlightRing=RP;</deviceAttributes></GetExtendedUpdateInfo2></Body></Envelope>"
-            Dim Req As HttpWebRequest = CType(WebRequest.Create("https://fe3cr.delivery.mp.microsoft.com/ClientWebService/client.asmx/secured"), HttpWebRequest)
-            Req.Method = "POST"
-            Req.ContentType = "application/soap+xml; charset=utf-8"
-            Req.Timeout = 30000
-            Req.ReadWriteTimeout = 30000
-            Req.Proxy = Nothing
-            Dim Payload As Byte() = Encoding.UTF8.GetBytes(Soap)
-            Req.ContentLength = Payload.Length
-            Using ReqStream As Stream = Req.GetRequestStream()
-                ReqStream.Write(Payload, 0, Payload.Length)
-            End Using
-            Dim Body As String
-            Using Resp As HttpWebResponse = CType(Req.GetResponse(), HttpWebResponse)
-                Using Reader As New StreamReader(Resp.GetResponseStream(), Encoding.UTF8)
-                    Body = Reader.ReadToEnd()
+            Try
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12
+                Dim Req As HttpWebRequest = CType(WebRequest.Create(Endpoint), HttpWebRequest)
+                Req.Method = "POST"
+                Req.ContentType = "application/soap+xml; charset=utf-8"
+                Req.Timeout = 30000
+                Req.ReadWriteTimeout = 30000
+                Req.Proxy = Nothing
+                Dim Payload As Byte() = Encoding.UTF8.GetBytes(Soap)
+                Req.ContentLength = Payload.Length
+                Using ReqStream As Stream = Req.GetRequestStream()
+                    ReqStream.Write(Payload, 0, Payload.Length)
                 End Using
-            End Using
-            For Each M As Match In Regex.Matches(Body, "<Url>(.*?)</Url>")
-                Dim U As String = M.Groups(1).Value.Replace("&amp;", "&")
-                If U.Length <> 99 Then Return U
-            Next
-            Return ""
-        Catch
-            Return ""
-        End Try
+                Dim Body As String
+                Using Resp As HttpWebResponse = CType(Req.GetResponse(), HttpWebResponse)
+                    Using Reader As New StreamReader(Resp.GetResponseStream(), Encoding.UTF8)
+                        Body = Reader.ReadToEnd()
+                    End Using
+                End Using
+                For Each M As Match In Regex.Matches(Body, "<Url>(.*?)</Url>")
+                    Dim U As String = M.Groups(1).Value.Replace("&amp;", "&")
+                    ' 长度 99 的那条是 blockmap，真正的安装包地址不是它。
+                    If U.Length <> 99 Then Return U
+                Next
+                LastResolveError = "分发服务没有返回这个版本的下载地址"
+            Catch Ex As Exception
+                LastResolveError = Ex.Message
+            End Try
+        Next
+        Return ""
     End Function
 
     ''' <summary>把安装包下载到条目目录，Progress 收到 0 到 1 之间的进度。</summary>
@@ -262,7 +272,10 @@ Public Module ModBedrock
     Public Function DownloadAndInstall(Entry As BedrockEntry, Progress As Action(Of Double)) As String
         InvalidateCache()
         Dim Url As String = ResolveOfficialUrl(Entry.UpdateId)
-        If Url = "" Then Return "微软分发包服务没有返回这个版本的地址（更新标识可能已失效）。可以先用「导入安装包」选本机已有的官方安装包。"
+        If Url = "" Then
+            Return "没能从微软分发包服务取到下载地址" & If(LastResolveError = "", "。", "（" & LastResolveError & "）。") &
+                "这个更新标识可能已失效，也可能本机网络连不上分发服务。可以先用「导入安装包」选本机已有的官方安装包。"
+        End If
         Dim ErrMsg As String = ""
         Dim Pkg As String = DownloadPackage(Entry, Url, Progress, ErrMsg)
         If Pkg = "" Then Return If(ErrMsg = "", "下载失败。", ErrMsg)
