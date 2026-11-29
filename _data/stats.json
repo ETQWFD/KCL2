@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T06:20:30.682734+00:00",
+  "generated_at": "2026-11-29T15:47:26.313398+00:00",
   "repos": {
     "kcl2": {
       "repo": "ETQWFD/KCL2",
@@ -8,24 +8,24 @@
       "prerelease": false,
       "published_at": "2026-11-29T01:07:05Z",
       "html_url": "https://github.com/ETQWFD/KCL2/releases/tag/continuous",
-      "latest_downloads": 25,
-      "total_downloads": 25,
+      "latest_downloads": 36,
+      "total_downloads": 36,
       "assets": [
         {
           "name": "KCL2-portable.zip",
-          "download_count": 3,
+          "download_count": 4,
           "size": 2576913,
           "updated_at": "2026-11-29T01:07:03Z"
         },
         {
           "name": "KCL2.exe",
-          "download_count": 21,
+          "download_count": 30,
           "size": 5655040,
           "updated_at": "2026-11-29T01:07:04Z"
         },
         {
           "name": "KCL2DependencySetup.exe",
-          "download_count": 1,
+          "download_count": 2,
           "size": 146944,
           "updated_at": "2026-11-29T01:07:03Z"
         }
@@ -38,8 +38,8 @@
       "prerelease": false,
       "published_at": "2026-10-27T10:07:30Z",
       "html_url": "https://github.com/ETQWFD/KCL-CE/releases/tag/v2.15.11-kcl.1",
-      "latest_downloads": 186,
-      "total_downloads": 230,
+      "latest_downloads": 189,
+      "total_downloads": 234,
       "assets": [
         {
           "name": "KCL-CE-2.15.11-kcl.1-arm64.exe",
@@ -61,7 +61,7 @@
         },
         {
           "name": "KCL-CE-2.15.11-kcl.1-x64.zip",
-          "download_count": 147,
+          "download_count": 150,
           "size": 80558897,
           "updated_at": "2026-10-27T10:07:28Z"
         }
