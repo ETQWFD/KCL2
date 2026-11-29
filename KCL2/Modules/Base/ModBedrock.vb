@@ -1,7 +1,9 @@
 Imports System.IO
 Imports System.Linq
-Imports System.Diagnostics
+Imports System.Net
 Imports System.Text
+Imports System.Text.RegularExpressions
+Imports System.Diagnostics
 
 ''' <summary>
 ''' 基岩版 / 教育版的安装与启动支持。
@@ -22,10 +24,8 @@ Public Module ModBedrock
         Public DateText As String = ""
         Public Arch As String = "x64"
         Public Md5 As String = ""
-        Public PageUrl As String = ""
-        Public DirectUrl As String = ""
-        ''' <summary>123 云盘镜像（不经过 Cloudflare，可当备用通道）。</summary>
-        Public MirrorUrl As String = ""
+        ''' <summary>微软分发包服务的更新标识（GetExtendedUpdateInfo2 用）。</summary>
+        Public UpdateId As String = ""
         ''' <summary>UWP 的包族名，例如 Microsoft.MinecraftUWP_8wekyb3d8bbwe。</summary>
         Public PackageFamilyName As String = ""
         ''' <summary>UWP 的 AUMID，例如 Microsoft.MinecraftUWP_8wekyb3d8bbwe!App。</summary>
@@ -35,64 +35,39 @@ Public Module ModBedrock
         Public Note As String = ""
     End Class
 
-    ''' <summary>
-    ''' 全部可安装的条目（版本信息取自 MCAPPX 版本库，2026-11-25）。
-    ''' </summary>
+''' summary
+''' 可安装的条目。版本信息与更新标识取自 MCAPPX 公开数据源（mcappx.com），
+''' 安装包本体一律由微软分发包服务解析，来源是微软官方 CDN。
+''' /summary
     Public Function Entries() As List(Of BedrockEntry)
         Dim L As New List(Of BedrockEntry)
 
         L.Add(New BedrockEntry With {
-            .Id = "bedrock-2665-gdk", .Name = "基岩版 26.65（GDK 安装包）", .Version = "26.65",
-            .BuildType = "GDK", .PackageType = "exe", .SizeText = "875.71 MB", .DateText = "2026-11-16",
-            .Arch = "x64", .Md5 = "252fa99c2e9795728da32bdc1ffe7780",
-            .PageUrl = "https://www.mcappx.com/bedrock/26.60/26.65/",
-            .MirrorUrl = "https://1817430.share.123pan.cn/123pan/gZD9-0Te7v",
-            .DirectUrl = "https://dl.mcappx.com/be-1-26-6501-x64-jp",
-            .ExpectedExe = "Minecraft.Windows.exe",
-            .Note = "安装时可指定目录，装完直接点启动；需要 Xbox Gaming Services。"})
-
-        L.Add(New BedrockEntry With {
-            .Id = "bedrock-121114-x64", .Name = "基岩版 1.21.114（UWP / 64 位）", .Version = "1.21.114",
+            .Id = "bedrock-121114-x64", .Name = "基岩版 1.21.114（64 位）", .Version = "1.21.114",
             .BuildType = "UWP", .PackageType = "appx", .SizeText = "886.76 MB", .DateText = "2025-10-16",
             .Arch = "x64", .Md5 = "b181ac1d6608e5cf6049518cd9701a7e",
-            .PageUrl = "https://www.mcappx.com/bedrock/1.21/1.21.114/",
-            .MirrorUrl = "https://1817430.share.123pan.cn/123pan/gZD9-G73lv",
-            .DirectUrl = "https://dl.mcappx.com/be-1-21-11401-x64-jp",
+            .UpdateId = "3738c248-0603-4560-abf4-fdd66e7cd852",
             .PackageFamilyName = "Microsoft.MinecraftUWP_8wekyb3d8bbwe",
             .AppUserModelId = "Microsoft.MinecraftUWP_8wekyb3d8bbwe!App",
-            .Note = "Appx 为系统级注册，安装包本体仍保存在 bedrock 目录。"})
+            .Note = "从微软官方分发源取包并本地注册，不经过 Microsoft Store；游玩仍需要拥有该游戏的微软账号。"})
 
         L.Add(New BedrockEntry With {
-            .Id = "bedrock-121114-x86", .Name = "基岩版 1.21.114（UWP / 32 位）", .Version = "1.21.114",
+            .Id = "bedrock-121114-x86", .Name = "基岩版 1.21.114（32 位）", .Version = "1.21.114",
             .BuildType = "UWP", .PackageType = "appx", .SizeText = "859.82 MB", .DateText = "2025-10-16",
             .Arch = "x86", .Md5 = "75664f682c4dceda7f498d1827ac9249",
-            .PageUrl = "https://www.mcappx.com/bedrock/1.21/1.21.114/",
-            .MirrorUrl = "https://1817430.share.123pan.cn/123pan/gZD9-aJ3Sv",
-            .DirectUrl = "https://dl.mcappx.com/be-1-21-11401-x86-jp",
+            .UpdateId = "9b928164-b915-48a7-a958-afc6e7cbc02f",
             .PackageFamilyName = "Microsoft.MinecraftUWP_8wekyb3d8bbwe",
             .AppUserModelId = "Microsoft.MinecraftUWP_8wekyb3d8bbwe!App",
-            .Note = "仅 32 位系统或 x86 环境需要。"})
+            .Note = "只有 32 位系统才需要这一份；64 位系统请用上一张卡。"})
 
         L.Add(New BedrockEntry With {
-            .Id = "edu-2633-uwp", .Name = "教育版 26.33（UWP）", .Version = "26.33",
+            .Id = "edu-2633-uwp", .Name = "教育版 26.33", .Version = "26.33",
             .BuildType = "UWP", .PackageType = "appx", .SizeText = "1.18 GB", .DateText = "2026-10-28",
             .Arch = "x64", .Md5 = "",
-            .PageUrl = "https://www.mcappx.com/education-uwp/26.30/26.33/",
-            .MirrorUrl = "https://1817430.share.123pan.cn/123pan/gZD9-IZ67v",
-            .DirectUrl = "https://dl.mcappx.com/uwpee-1-26-3300-x64-jp",
+            .UpdateId = "33fde01a-69b0-41f5-a91a-8dc6ee2c0320",
             .PackageFamilyName = "Microsoft.MinecraftEducationEdition_8wekyb3d8bbwe",
             .AppUserModelId = "Microsoft.MinecraftEducationEdition_8wekyb3d8bbwe!App",
-            .Note = "完整功能需要学校 / 机构的教育账号。"})
-
-        L.Add(New BedrockEntry With {
-            .Id = "edu-2633-win32", .Name = "教育版 26.33（Win32 安装包）", .Version = "26.33",
-            .BuildType = "Win32", .PackageType = "exe", .SizeText = "1.16 GB", .DateText = "2026-10-28",
-            .Arch = "x64", .Md5 = "",
-            .PageUrl = "https://www.mcappx.com/education-win32/26.30/26.33/",
-            .MirrorUrl = "https://1817430.share.123pan.cn/123pan/gZD9-8gN7v",
-            .DirectUrl = "https://dl.mcappx.com/win32ee-1-26-3300-x64-jp",
-            .ExpectedExe = "MinecraftEducationEdition.exe",
-            .Note = "桌面安装包，可装到 bedrock 子目录；需要教育账号。"})
+            .Note = "完整功能需要学校或机构的教育账号。"})
 
         Return L
     End Function
@@ -193,6 +168,107 @@ Public Module ModBedrock
         UwpVersionCache.Clear()
     End Sub
 
+    ''' <summary>把更新标识交给微软分发包服务，换回微软 CDN 上的真实下载地址。</summary>
+    Public Function ResolveOfficialUrl(UpdateId As String) As String
+        If String.IsNullOrWhiteSpace(UpdateId) Then Return ""
+        Try
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12
+            Dim Soap As String =
+                "<Envelope xmlns=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:a=\"http://www.w3.org/2005/08/addressing\" xmlns:u=\"http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd\">" &
+                "<Header><a:Action mustUnderstand=\"1\">http://www.microsoft.com/SoftwareDistribution/Server/ClientWebService/GetExtendedUpdateInfo2</a:Action>" &
+                "<a:To mustUnderstand=\"1\">https://fe3cr.delivery.mp.microsoft.com/ClientWebService/client.asmx/secured</a:To>" &
+                "<Security mustUnderstand=\"1\" xmlns=\"http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd\">" &
+                "<WindowsUpdateTicketsToken xmlns=\"http://schemas.microsoft.com/msus/2014/10/WindowsUpdateAuthorization\" u:id=\"ClientMSA\"></WindowsUpdateTicketsToken></Security></Header>" &
+                "<Body><GetExtendedUpdateInfo2 xmlns=\"http://www.microsoft.com/SoftwareDistribution/Server/ClientWebService\">" &
+                "<updateIDs><UpdateIdentity><UpdateID>" & UpdateId & "</UpdateID><RevisionNumber>1</RevisionNumber></UpdateIdentity></updateIDs>" &
+                "<infoTypes><XmlUpdateFragmentType>FileUrl</XmlUpdateFragmentType></infoTypes>" &
+                "<deviceAttributes>FlightRing=RP;</deviceAttributes></GetExtendedUpdateInfo2></Body></Envelope>"
+            Dim Req As HttpWebRequest = CType(WebRequest.Create("https://fe3cr.delivery.mp.microsoft.com/ClientWebService/client.asmx/secured"), HttpWebRequest)
+            Req.Method = "POST"
+            Req.ContentType = "application/soap+xml; charset=utf-8"
+            Req.Timeout = 30000
+            Req.ReadWriteTimeout = 30000
+            Req.Proxy = Nothing
+            Dim Payload As Byte() = Encoding.UTF8.GetBytes(Soap)
+            Req.ContentLength = Payload.Length
+            Using ReqStream As Stream = Req.GetRequestStream()
+                ReqStream.Write(Payload, 0, Payload.Length)
+            End Using
+            Dim Body As String
+            Using Resp As HttpWebResponse = CType(Req.GetResponse(), HttpWebResponse)
+                Using Reader As New StreamReader(Resp.GetResponseStream(), Encoding.UTF8)
+                    Body = Reader.ReadToEnd()
+                End Using
+            End Using
+            For Each M As Match In Regex.Matches(Body, "<Url>(.*?)</Url>")
+                Dim U As String = M.Groups(1).Value.Replace("&amp;", "&")
+                If U.Length <> 99 Then Return U
+            Next
+            Return ""
+        Catch
+            Return ""
+        End Try
+    End Function
+
+    ''' <summary>把安装包下载到条目目录，Progress 收到 0 到 1 之间的进度。</summary>
+    Public Function DownloadPackage(Entry As BedrockEntry, Url As String, Progress As Action(Of Double), ByRef ErrMsg As String) As String
+        ErrMsg = ""
+        Try
+            Dim Folder As String = EntryFolder(Entry)
+            Directory.CreateDirectory(Folder)
+            Dim Target As String = Path.Combine(Folder, Entry.Id & ".appx")
+            Dim Temp As String = Target & ".part"
+            If File.Exists(Temp) Then File.Delete(Temp)
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12
+            Dim Req As HttpWebRequest = CType(WebRequest.Create(Url), HttpWebRequest)
+            Req.Timeout = 30000
+            Req.ReadWriteTimeout = 30000
+            Req.Proxy = Nothing
+            Req.UserAgent = "KCL2"
+            Using Resp As HttpWebResponse = CType(Req.GetResponse(), HttpWebResponse)
+                Dim Total As Long = Resp.ContentLength
+                Using Remote As Stream = Resp.GetResponseStream()
+                    Using Local As New FileStream(Temp, FileMode.Create, FileAccess.Write, FileShare.None, 8192, True)
+                        Dim Buf(8191) As Byte
+                        Dim N As Integer
+                        Dim Got As Long = 0
+                        Dim LastPct As Integer = -1
+                        Do
+                            N = Remote.Read(Buf, 0, Buf.Length)
+                            If N <= 0 Then Exit Do
+                            Local.Write(Buf, 0, N)
+                            Got += N
+                            If Total > 0 AndAlso Progress IsNot Nothing Then
+                                Dim Pct As Integer = CInt(Got * 100 / Total)
+                                If Pct <> LastPct Then
+                                    LastPct = Pct
+                                    Progress(Pct / 100.0)
+                                End If
+                            End If
+                        Loop
+                    End Using
+                End Using
+            End Using
+            If File.Exists(Target) Then File.Delete(Target)
+            File.Move(Temp, Target)
+            Return Target
+        Catch Ex As Exception
+            ErrMsg = "下载失败：" & Ex.Message
+            Return ""
+        End Try
+    End Function
+
+    ''' <summary>一键下载并安装，走微软官方分发源。</summary>
+    Public Function DownloadAndInstall(Entry As BedrockEntry, Progress As Action(Of Double)) As String
+        InvalidateCache()
+        Dim Url As String = ResolveOfficialUrl(Entry.UpdateId)
+        If Url = "" Then Return "微软分发包服务没有返回这个版本的地址（更新标识可能已失效）。可以先用「导入安装包」选本机已有的官方安装包。"
+        Dim ErrMsg As String = ""
+        Dim Pkg As String = DownloadPackage(Entry, Url, Progress, ErrMsg)
+        If Pkg = "" Then Return If(ErrMsg = "", "下载失败。", ErrMsg)
+        Return InstallPackage(Entry, Pkg)
+    End Function
+
     Public Function IsInstalled(Entry As BedrockEntry) As Boolean
         If Entry.PackageType = "appx" Then Return GetUwpVersionCached(Entry.PackageFamilyName) <> ""
         Return FindGameExe(Entry) IsNot Nothing
@@ -251,7 +327,7 @@ Public Module ModBedrock
                 End If
                 Return Err
             Case ".msixvc"
-                Return "msixvc 不能直接安装：请使用 mcappx 的 GDK 安装器（下载页里带 exe 的那个包）。"
+                Return "msixvc 需要 GDK 安装器才能展开，KCL 不内置这条通道；请改用 UWP 版本，或用「导入安装包」。"
             Case Else
                 Return "不支持的安装包格式：" & Ext
         End Select
