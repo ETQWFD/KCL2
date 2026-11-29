@@ -193,6 +193,8 @@ Public Module ModBedrock
                 Dim Req As HttpWebRequest = CType(WebRequest.Create(Endpoint), HttpWebRequest)
                 Req.Method = "POST"
                 Req.ContentType = "application/soap+xml; charset=utf-8"
+                ' 分发包服务对没有 UA 的请求会直接回 400，按 Windows 更新客户端的标识发。
+                Req.UserAgent = "Windows-Update-Agent/10.0.10011.16384 Client-Protocol/2.31"
                 Req.Timeout = 30000
                 Req.ReadWriteTimeout = 30000
                 Req.Proxy = Nothing
