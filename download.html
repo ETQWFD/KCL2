@@ -39,7 +39,7 @@
   </div>
 
   <div class="dcard" id="kcl2">
-    <h2>KCL2 <span class="pill" id="v-kcl2">2.15.15-kcl.3</span></h2>
+    <h2>KCL2 <span class="pill" id="v-kcl2">2.15.16-kcl.4</span></h2>
     <p class="sub2">Windows 主力版，单文件 EXE，解压即用；首次运行会在同目录生成 <code>KCL</code> 与 <code>.minecraft</code>。</p>
     <div class="dlrow">
       <a class="btn primary" href="https://github.com/ETQWFD/KCL2/releases/latest/download/KCL2.exe">下载 KCL2.exe</a>
@@ -146,7 +146,7 @@
   fetch('_data/stats.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
     var R=d.repos||{};
     if(R.kcl2){
-      var el=document.getElementById('v-kcl2');if(el&&R.kcl2.tag==='continuous')el.textContent='2.15.15-kcl.3';
+      var el=document.getElementById('v-kcl2');if(el&&R.kcl2.tag==='continuous')el.textContent='2.15.16-kcl.4';
       document.getElementById('cnt-kcl2').textContent=' 累计下载 '+(R.kcl2.total_downloads||0)+' 次。';
     }
     if(R.ce){
