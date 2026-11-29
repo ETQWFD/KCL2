@@ -46,7 +46,7 @@
       <a class="btn paper" href="https://github.com/ETQWFD/KCL2/releases/latest/download/KCL2-portable.zip">便携包 ZIP</a>
       <a class="btn paper" href="https://github.com/ETQWFD/KCL2/releases/tag/continuous">历史构建</a>
     </div>
-    <p class="alt">本版：新增「基岩版 / 教育版」页（导入安装包 / 静默安装到 .minecraft\\bedrock / 一键启动 / 卸载），联机解锁与卡顿消除保留。<span id="cnt-kcl2"></span></p>
+    <p class="alt">本版：基岩版 / 教育版页支持「下载并安装」——向微软分发包服务取真实地址、从官方 CDN 下载、本地注册，装完可直接启动，不依赖 Microsoft Store。<span id="cnt-kcl2"></span></p>
   </div>
 
   <div class="dcard" id="dotnet">
@@ -86,32 +86,30 @@
   </div>
 
   <div class="dcard" id="bedrock">
-    <h2>基岩版 / 教育版 <span class="pill" id="v-bedrock">Bedrock 26.65 · Edu 26.33</span></h2>
-    <p class="sub2">基岩版、教育版（UWP）、教育版（Win32）三个分类。安装包索引来自 <a href="https://www.mcappx.com/editions/" target="_blank" rel="noopener">MCAPPX 版本库</a>；点进版本页后可选中国 / 日本 / 美国节点或 123 云盘。下载完成后可在 KCL2 的「基岩版」页一键安装并启动。</p>
+    <h2>基岩版 / 教育版 <span class="pill" id="v-bedrock">Bedrock 1.21.114 · Edu 26.33</span></h2>
+    <p class="sub2">安装包不在网页上转载，由 KCL2 直接向微软分发包服务取地址，再从微软官方 CDN 下载。所以即使 Microsoft Store 打不开、商店服务宕机，也能装。</p>
 
     <div class="notice" style="margin:14px 0">
-      <b>授权说明：</b>基岩版是付费游戏，完整游玩与联机需要拥有该游戏的微软账号（Java 正版用户可在官方启动器内免费领取基岩版）。教育版需要学校 / 机构的教育账号。KCL 只做「下载后的安装与启动」，不提供账号、不绕过授权。
+      <b>怎么装：</b>打开 KCL2 → 下载 → 左侧「基岩版 / 教育版」→ 对应版本点「下载并安装」。安装包与游戏数据都落在 Minecraft 根目录的 <i>.minecraft\bedrock</i> 下，和 Java 版共用同一个目录；装完在同一张卡上点「启动」即可，不经过应用商店。
+    </div>
+
+    <div class="notice" style="margin:14px 0">
+      <b>授权说明：</b>基岩版是付费游戏，装好之后仍然需要有该游戏授权的微软账号才能进入游戏（已购 Java 版可在官方渠道免费领取基岩版）。教育版需要学校或机构的教育账号。KCL 只做官方安装包的获取、安装与启动，不提供账号、授权或任何校验绕过；能不能进游戏由微软的授权判定决定。
     </div>
 
     <div class="bgroup" id="grp-bedrock">
       <h3>基岩版 Minecraft: Bedrock Edition</h3>
-      <p class="alt" style="margin:0 0 8px">26.x 为 GDK 安装包（安装时可指定目录）；1.21.x 为 UWP Appx（系统级安装）。</p>
+      <p class="alt" style="margin:0 0 8px">官方 UWP 包。64 位系统用 x64，32 位系统用 x86；版本号与 MD5 供核对。</p>
       <div class="btable" data-group="bedrock"></div>
     </div>
 
-    <div class="bgroup" id="grp-edu-uwp">
-      <h3>教育版 Minecraft Education（UWP）</h3>
-      <p class="alt" style="margin:0 0 8px">系统级 Appx 安装，需要教育账号登录后使用完整功能。</p>
-      <div class="btable" data-group="edu-uwp"></div>
+    <div class="bgroup" id="grp-edu">
+      <h3>教育版 Minecraft Education</h3>
+      <p class="alt" style="margin:0 0 8px">教育版走 UWP 分发，需要教育账号登录后使用完整功能。</p>
+      <div class="btable" data-group="edu"></div>
     </div>
 
-    <div class="bgroup" id="grp-edu-win32">
-      <h3>教育版 Minecraft Education（Win32）</h3>
-      <p class="alt" style="margin:0 0 8px">传统桌面安装包，适合非 UWP 环境或需要自定义安装目录。</p>
-      <div class="btable" data-group="edu-win32"></div>
-    </div>
-
-    <p class="alt" style="margin-top:12px">运行基岩版前请先装 <a href="https://www.mcappx.com/download/xbox-gaming-services/" target="_blank" rel="noopener">Xbox Gaming Services</a>；GDK 版另可加装 <a href="https://www.mcappx.com/download/gdk-launcher/" target="_blank" rel="noopener">GDK 功能修补应用</a>（934 KB）。</p>
+    <p class="alt" style="margin-top:12px">运行基岩版前请先装 Xbox Gaming Services（微软商店搜该名称即可），缺了会闪退。GDK 版 msixvc 与 Win32 教育包需要各自的专用安装器，KCL 不内置这条通道，所以不提供一键下载。</p>
   </div>
 
   <p><a class="btn paper" href="index.html">← 返回首页</a></p>
@@ -135,8 +133,7 @@
         var meta=[it.ver,it.kind,it.build?('Build '+it.build):'',it.size,it.date,it.minos,it.arch].filter(Boolean).join(' · ');
         var hash=it.md5?('<span class="bhash">MD5 '+it.md5+'</span>'):'';
         row.innerHTML='<div class="binfo"><b>'+it.name+'</b><span class="bmeta">'+meta+'</span>'+hash+'</div>'+
-          '<div class="bbtn"><a class="btn primary" target="_blank" rel="noopener" href="'+it.page+'">前往下载</a>'+
-          (it.mirror?('<a class="btn" target="_blank" rel="noopener" href="'+it.mirror+'">网盘备用</a>'):'')+'</div>';
+          '<div class="bbtn"><a class="btn" target="_blank" rel="noopener" href="'+it.page+'">官方下载入口</a></div>';
         box.appendChild(row);
       });
     });
