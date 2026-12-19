@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T11:39:49.559069+00:00",
+  "generated_at": "2026-12-19T16:42:30.314768+00:00",
   "repos": {
     "kcl2": {
       "repo": "ETQWFD/KCL2",
@@ -8,24 +8,24 @@
       "prerelease": false,
       "published_at": "2026-11-29T01:07:05Z",
       "html_url": "https://github.com/ETQWFD/KCL2/releases/tag/continuous",
-      "latest_downloads": 288,
-      "total_downloads": 288,
+      "latest_downloads": 297,
+      "total_downloads": 297,
       "assets": [
         {
           "name": "KCL2-portable.zip",
-          "download_count": 23,
+          "download_count": 24,
           "size": 2576913,
           "updated_at": "2026-11-29T01:07:03Z"
         },
         {
           "name": "KCL2.exe",
-          "download_count": 254,
+          "download_count": 261,
           "size": 5655040,
           "updated_at": "2026-11-29T01:07:04Z"
         },
         {
           "name": "KCL2DependencySetup.exe",
-          "download_count": 11,
+          "download_count": 12,
           "size": 146944,
           "updated_at": "2026-11-29T01:07:03Z"
         }
@@ -38,8 +38,8 @@
       "prerelease": false,
       "published_at": "2026-10-27T10:07:30Z",
       "html_url": "https://github.com/ETQWFD/KCL-CE/releases/tag/v2.15.11-kcl.1",
-      "latest_downloads": 251,
-      "total_downloads": 325,
+      "latest_downloads": 270,
+      "total_downloads": 345,
       "assets": [
         {
           "name": "KCL-CE-2.15.11-kcl.1-arm64.exe",
@@ -61,7 +61,7 @@
         },
         {
           "name": "KCL-CE-2.15.11-kcl.1-x64.zip",
-          "download_count": 210,
+          "download_count": 229,
           "size": 80558897,
           "updated_at": "2026-10-27T10:07:28Z"
         }
@@ -75,7 +75,7 @@
       "published_at": "2026-10-21T14:18:30Z",
       "html_url": "https://github.com/ETQWFD/KCL-Mobile/releases/tag/continuous",
       "latest_downloads": 5,
-      "total_downloads": 241,
+      "total_downloads": 246,
       "assets": [
         {
           "name": "KCL-Mobile.apk",
