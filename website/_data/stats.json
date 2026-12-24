@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T21:14:05.510019+00:00",
+  "generated_at": "2026-12-24T01:43:11.388686+00:00",
   "repos": {
     "kcl2": {
       "repo": "ETQWFD/KCL2",
@@ -38,8 +38,8 @@
       "prerelease": false,
       "published_at": "2026-10-27T10:07:30Z",
       "html_url": "https://github.com/ETQWFD/KCL-CE/releases/tag/v2.15.11-kcl.1",
-      "latest_downloads": 275,
-      "total_downloads": 356,
+      "latest_downloads": 279,
+      "total_downloads": 360,
       "assets": [
         {
           "name": "KCL-CE-2.15.11-kcl.1-arm64.exe",
@@ -55,7 +55,7 @@
         },
         {
           "name": "KCL-CE-2.15.11-kcl.1-x64.exe",
-          "download_count": 20,
+          "download_count": 24,
           "size": 86193474,
           "updated_at": "2026-10-27T10:07:29Z"
         },
