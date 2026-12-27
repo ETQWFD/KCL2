@@ -27,7 +27,7 @@
         ElseIf Not Settings.Get(Of Boolean)("UiHiddenSetupLink") Then
             ItemLink.SetChecked(True, False, False)
         Else
-            ItemLaunch.SetChecked(True, False, False)
+            ItemAI.SetChecked(True, False, False)
         End If
     End Sub
     Private Sub PageOtherLeft_Unloaded(sender As Object, e As RoutedEventArgs) Handles Me.Unloaded
@@ -52,7 +52,7 @@
         ElseIf Not Settings.Get(Of Boolean)("UiHiddenSetupLink") Then
             PageID = FormMain.PageSubType.SetupLink
         Else
-            PageID = FormMain.PageSubType.SetupLaunch
+            PageID = FormMain.PageSubType.SetupAI
         End If
     End Sub
 

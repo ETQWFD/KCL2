@@ -44,9 +44,13 @@ Public Module ModAiAngel
     ''' <summary>是否已配置可用的 AI 接口。</summary>
     Public Function IsConfigured() As Boolean
         Try
-            Dim BaseUrl As String = Settings.Get(Of String)(KeyBaseUrl)
-            Dim ModelName As String = Settings.Get(Of String)(KeyModel)
-            Return Not String.IsNullOrWhiteSpace(BaseUrl) AndAlso Not String.IsNullOrWhiteSpace(ModelName)
+            Dim BaseUrl As String = Settings.Get(Of String)(KeyBaseUrl).Trim()
+            Dim ModelName As String = Settings.Get(Of String)(KeyModel).Trim()
+            If String.IsNullOrWhiteSpace(BaseUrl) OrElse String.IsNullOrWhiteSpace(ModelName) Then Return False
+            '有 API Key 直接视为已配置；无 Key 时仅允许本地/自建兼容接口，避免对默认 OpenAI 地址空跑
+            Dim ApiKey As String = Settings.Get(Of String)(KeyApiKey).Trim()
+            If ApiKey <> "" Then Return True
+            Return Not BaseUrl.ToLower().Contains("api.openai.com")
         Catch
             Return False
         End Try
@@ -57,9 +61,9 @@ Public Module ModAiAngel
     End Function
 
     Private Function GetEndpoint() As String
-        Dim BaseUrl As String = Settings.Get(Of String)(KeyBaseUrl).Trim()
+        Dim BaseUrl As String = Settings.Get(Of String)(KeyBaseUrl).Trim().TrimEnd("/"c)
         If BaseUrl.EndsWithF("/chat/completions") Then Return BaseUrl
-        Return BaseUrl.TrimEnd("/"c) & "/chat/completions"
+        Return BaseUrl & "/chat/completions"
     End Function
 
     Private Function BuildAuthHeaders() As String(,)
@@ -200,8 +204,13 @@ Public Module ModAiAngel
                 Dim Root As JObject = JObject.Parse(Response)
                 Dim Choices = TryCast(Root("choices"), JArray)
                 Dim ReplyText As String = ""
-                If Choices IsNot Nothing AndAlso Choices.Count > 0 Then ReplyText = Choices(0)("message")("content").ToString()
-                OnResult($"连接成功，模型回复：{ReplyText.Trim()}", True)
+                If Choices IsNot Nothing AndAlso Choices.Count > 0 Then
+                    Dim MessageObj = TryCast(Choices(0)("message"), JObject)
+                    If MessageObj IsNot Nothing AndAlso MessageObj("content") IsNot Nothing AndAlso MessageObj("content").Type <> JTokenType.Null Then
+                        ReplyText = MessageObj("content").ToString()
+                    End If
+                End If
+                OnResult(If(ReplyText.Trim() = "", "连接成功，接口已响应（模型未返回文本内容）。", $"连接成功，模型回复：{ReplyText.Trim()}"), True)
             Catch ex As Exception
                 OnResult("连接失败：" & ex.Message, False)
             End Try
@@ -359,7 +368,7 @@ Public Module ModAiAngel
         Tools.Add(ToolDef("backup_launcher_config", "把 KCL2 启动器配置与日志备份到 KCL\Backup_时间 文件夹。", New JObject()))
 
         Dim P6 As New JObject()
-        P6("path") = PropDef("string", "要读取的文件的完整路径，只允许 KCL2 数据目录下的 .txt/.log/.ini/.json/.bat 文件。")
+        P6("path") = PropDef("string", "要读取的文件的路径，只允许 KCL2 数据目录下 KCL 文件夹内的 .txt/.log/.ini/.json/.bat 文件（Setup.ini 除外）。")
         Tools.Add(ToolDef("read_launcher_file", "读取 KCL2 自身目录或日志目录下的某个文本文件末尾内容。", P6, {"path"}))
 
         Return Tools
@@ -621,8 +630,13 @@ Public Module ModAiAngel
         If InputPath = "" Then Return "缺少参数 path。"
         If InputPath.Contains("..") Then Return "路径中不允许包含 .."
         Dim FullPath As String = Path.GetFullPath(InputPath)
-        Dim BaseDir As String = Path.GetFullPath(Paths.Base)
-        If Not FullPath.StartsWith(BaseDir, StringComparison.OrdinalIgnoreCase) Then Return "只能读取 KCL2 自身目录下的文件。"
+        Dim BaseDir As String = Path.GetFullPath(Path.Combine(Paths.Base, "KCL"))
+        If Not FullPath.StartsWith(BaseDir.TrimEnd(Path.DirectorySeparatorChar) & Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) Then
+            Return "只能读取 KCL2 自身 KCL 数据目录下的文件。"
+        End If
+        If String.Equals(Path.GetFileName(FullPath), "Setup.ini", StringComparison.OrdinalIgnoreCase) Then
+            Return "出于安全考虑，不允许读取 Setup.ini；请使用 read_launcher_config 读取白名单设置项。"
+        End If
         Dim Ext As String = Path.GetExtension(FullPath).ToLower()
         If Not (Ext = ".txt" OrElse Ext = ".log" OrElse Ext = ".ini" OrElse Ext = ".json" OrElse Ext = ".bat") Then
             Return "只允许读取 .txt / .log / .ini / .json / .bat 文件。"

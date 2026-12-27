@@ -33,6 +33,10 @@ Public Class PageSetupAI
             LabAiTestResult.Text = "AIangel 正在处理其他请求，请稍候再测试。"
             Return
         End If
+        '先保存当前输入，避免还没失焦时测试用到旧值
+        SettingService.SaveSetting(TextAiBaseUrl)
+        SettingService.SaveSetting(TextAiApiKey)
+        SettingService.SaveSetting(TextAiModel)
         LabAiTestResult.Text = "正在测试连接……"
         ModAiAngel.TestConnection(
             Sub(Message As String, Success As Boolean)
