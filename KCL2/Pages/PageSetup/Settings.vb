@@ -177,7 +177,6 @@ Public Class Settings
         New Setting("UiHiddenOtherVote", False, OnChanged:=AddressOf PageSetupUI.HiddenRefresh),
         New Setting("UiHiddenOtherAbout", False, OnChanged:=AddressOf PageSetupUI.HiddenRefresh),
         New Setting("UiHiddenOtherTest", False, OnChanged:=AddressOf PageSetupUI.HiddenRefresh),
-        'AIangel 崩溃修复助手
         New Setting("AiAngelBaseUrl", "https://api.openai.com/v1"),
         New Setting("AiAngelApiKey", "", Encrypted:=True),
         New Setting("AiAngelModel", "gpt-4o-mini"),
