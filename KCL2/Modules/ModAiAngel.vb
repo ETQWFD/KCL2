@@ -1,4 +1,4 @@
-'AIangel：KCL2 内置的崩溃修复助手
+﻿'AIangel：KCL2 内置的崩溃修复助手
 '通过 OpenAI 兼容的 /chat/completions 接口调用模型，并只暴露修复 KCL2 自身所需的受限工具
 Imports System.IO
 Imports System.Net.Http
@@ -19,14 +19,14 @@ Public Module ModAiAngel
     Private PendingCrashContext As String = ""
 
     Private ReadOnly SystemPrompt As String =
-        "你是“AIangel”，KCL2（Minecraft 启动器）内置的崩溃修复助手。" & vbCrLf &
+        "你是「AIangel」，KCL2（Minecraft 启动器）内置的崩溃修复助手。" & vbCrLf &
         "你的唯一职责是：诊断并修复 KCL2 启动器自身、启动器配置、缓存与日志相关问题，使启动器和游戏启动恢复正常。" & vbCrLf &
         "必须遵守的规则：" & vbCrLf &
         "1. 必须先调用工具读取真实状态或日志，再根据证据下结论或执行修复，禁止凭空猜测。" & vbCrLf &
         "2. 只能通过提供的工具修改 KCL2 自身的数据（启动器设置、启动器缓存、配置备份）。禁止修改系统文件、其他软件、网络设置或游戏安装目录内的文件。" & vbCrLf &
         "3. 调用修复类工具前先简短说明将要做什么；修复后要重新调用状态或日志工具验证结果。" & vbCrLf &
         "4. 不要索要、输出密码、令牌、API Key 等敏感信息。" & vbCrLf &
-        "5. 使用简体中文回答，尽量简洁，按“原因 → 已执行的修复 → 验证结果 → 后续建议”的结构回答。若工具无法解决，明确说明未解决的部分，不要编造已经修复。"
+        "5. 使用简体中文回答，尽量简洁，按「原因 → 已执行的修复 → 验证结果 → 后续建议」的结构回答。若工具无法解决，明确说明未解决的部分，不要编造已经修复。"
     Private ReadOnly ResettableKeys As String() =
         {"SystemDebugDelay", "SystemDebugAnim", "SystemDebugMode", "SystemSoftRender", "SystemSystemCache",
          "UiCustomType", "UiCustomPreset", "UiCustomNet", "CacheSavedPageUrl", "CacheSavedPageVersion",

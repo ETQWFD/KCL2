@@ -334,7 +334,7 @@ Public Class PageLaunchRight
         PendingAiCrashPending = True
         AppendAiLog("检测到 Minecraft 崩溃，已收集崩溃报告与最近日志。")
         If ModAiAngel.IsConfigured() Then
-            LabAiAngelStatus.Text = "崩溃证据已收集，AIangel 准备就绪。点击“一键诊断”或直接“发送”即可让 AI 分析并修复 KCL2 自身问题。"
+            LabAiAngelStatus.Text = "崩溃证据已收集，AIangel 准备就绪。点击「一键诊断」或直接「发送」即可让 AI 分析并修复 KCL2 自身问题。"
             If Settings.Get(Of Boolean)("AiAngelAutoDiagnose") Then RunAiAngelDiagnose()
         Else
             LabAiAngelStatus.Text = "检测到 Minecraft 崩溃，但尚未配置 AI 接口。请先到 设置 → AI 接口 填写接口地址、API Key 与模型名称。"
@@ -377,7 +377,7 @@ Public Class PageLaunchRight
                     BtnAiAngelSend.IsEnabled = True
                     BtnAiAngelDiagnose.IsEnabled = True
                     AppendAiLog("AIangel：" & Reply)
-                    LabAiAngelStatus.Text = If(Success, "AIangel 已完成处理，修复记录见下方。可继续追问或再次点击“一键诊断”。", "AIangel 请求失败，请检查接口配置与网络。")
+                    LabAiAngelStatus.Text = If(Success, "AIangel 已完成处理，修复记录见下方。可继续追问或再次点击「一键诊断」。", "AIangel 请求失败，请检查接口配置与网络。")
                 End Sub)
             End Sub)
     End Sub

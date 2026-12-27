@@ -1,4 +1,4 @@
-'3D 皮肤预览窗口
+﻿'3D 皮肤预览窗口
 '使用 WPF Viewport3D + 贴图立方体拼出完整的 Minecraft 皮肤模型，支持鼠标拖动旋转与滚轮缩放
 Imports System.IO
 Imports System.Windows
