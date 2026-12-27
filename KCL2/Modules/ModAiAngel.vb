@@ -177,7 +177,7 @@ Public Module ModAiAngel
     End Function
 
     Private Function PostChat(Body As JObject, Optional Timeout As Integer = 120000) As String
-        Return NetRequestByClient(GetEndpoint(), HttpMethod.Post, Body.ToString(Formatting.None), "application/json",
+        Return NetRequestByClient(GetEndpoint(), HttpMethod.Post, Body.ToString(Newtonsoft.Json.Formatting.None), "application/json",
                                   "application/json", Timeout, BuildAuthHeaders(), True, Encoding.UTF8, False, False)
     End Function
 
@@ -389,13 +389,13 @@ Public Module ModAiAngel
         If Args Is Nothing Then Args = New JObject()
         Select Case ToolName
             Case "get_launcher_status"
-                Return ToolStatus().ToString(Formatting.Indented)
+                Return ToolStatus().ToString(Newtonsoft.Json.Formatting.Indented)
             Case "get_launcher_logs"
                 Return ToolLogs(Args)
             Case "get_game_crash_info"
                 Return ToolGameCrashInfo(Args)
             Case "read_launcher_config"
-                Return ToolReadConfig().ToString(Formatting.Indented)
+                Return ToolReadConfig().ToString(Newtonsoft.Json.Formatting.Indented)
             Case "list_launcher_folder"
                 Return ToolListFolder(Args)
             Case "clear_launcher_cache"
