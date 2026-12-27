@@ -1,5 +1,5 @@
 {
-  "id": 202611240001,
+  "id": 202612270001,
   "significant": false,
   "outdated": false,
   "minVersion": -1,
@@ -11,22 +11,22 @@
   "title": [
     {
       "lang": "zh",
-      "text": "KCL Mobile 1.3.1-kcl.9 v9 KCL Engine 渲染调度层已发布"
+      "text": "KCL Mobile 1.3.1-kcl.10 已发布：附魔台 KCL 新图标"
     },
     {
       "lang": "en",
-      "text": "KCL Mobile 1.3.1-kcl.9 v9: KCL Engine render scheduler"
+      "text": "KCL Mobile 1.3.1-kcl.10: new Enchanting Table KCL icon"
     }
   ],
-  "date": "2026-11-24",
+  "date": "2026-12-27",
   "content": [
     {
       "lang": "zh",
-      "text": "KCL Mobile 1.3.1-kcl.9（构建号 200059）已发布。\n① 自研渲染调度层 KCL Engine：按设备档位给 GL4ES 注入批处理参数（LIBGL_BATCH / LIBGL_BEGINEND），把大量 glBegin/glVertex 在 Java 侧合并后再进 C，低配机减少 JNI 往返；低配额外开 FASTMATH / SILENTSTUB 并改用 Serial GC。\n② 低配画面预设：仅低配机首次启动把分辨率比例设为 80%，减少每帧像素量。\n③ 渲染器库缺失自动回退：当前渲染器 .so 不存在时自动换同家族可用渲染器并提示。\n④ 失败自愈：非 0 退出且存活不足 120 秒连续两次，自动进入安全模式关闭激进参数。\n更新体积 88,249,792 字节，sha256 5d9ffb62…b434，与 GitHub Release 同一份。"
+      "text": "KCL Mobile 1.3.1-kcl.10（构建号 200060）已发布。\n① 启动图标统一替换为附魔台 KCL 新图标：全分辨率 mipmap 普通/圆形图标、自适应前景/单色/背景层、Play Store 图标与启动页图标同步更新；\n② 保留 kcl.9 的 KCL Engine 渲染调度层、低配画面预设、渲染器缺失回退、崩溃安全模式与模组版本不兼容启动前拦截；\n③ 更新清单已修正 files / cloud_drives 字段结构，应用内检查更新可正常解析。\n32 位 APK：89,111,620 字节，sha256 9b1c432541f0d1582f67db9e3d59b737b4c8f8e6b1c2dc9a32e314362c1b7420；\n64 位 APK：95,736,415 字节。\n下载：GitHub Release v1.3.1-kcl.10 或官网下载页。"
     },
     {
       "lang": "en",
-      "text": "KCL Mobile 1.3.1-kcl.9 (200059) is out.\n① New in-house render scheduling layer (KCL Engine): injects GL4ES batching flags (LIBGL_BATCH / LIBGL_BEGINEND) per device tier, merging draw calls on the Java side before crossing JNI; LOW tier also enables FASTMATH / SILENTSTUB and Serial GC.\n② Low-end resolution preset: LOW devices set render ratio to 80% once.\n③ Renderer fallback when the native lib is missing.\n④ Self-healing: two short non-zero exits within 120s switch on safe mode."
+      "text": "KCL Mobile 1.3.1-kcl.10 (build 200060) is out.\n① The launcher icon is now the new Enchanting Table KCL icon across all mipmap densities (regular and round), adaptive foreground/monochrome/background layers, Play Store icon and splash logo.\n② Keeps kcl.9 features: KCL Engine render scheduler, low-end graphics preset, missing-renderer fallback, crash safe mode and pre-launch mod version compatibility guard.\n③ The update manifest now uses the correct files / cloud_drives schema so in-app update checks parse properly.\n32-bit APK: 89,111,620 bytes, sha256 9b1c432541f0d1582f67db9e3d59b737b4c8f8e6b1c2dc9a32e314362c1b7420;\n64-bit APK: 95,736,415 bytes.\nDownload from GitHub Release v1.3.1-kcl.10 or the download page."
     }
   ]
 }
