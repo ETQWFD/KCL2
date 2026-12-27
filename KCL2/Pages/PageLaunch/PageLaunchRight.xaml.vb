@@ -35,7 +35,7 @@ Public Class PageLaunchRight
     Private LastRefreshTick As Long = 0
     Private Sub Refresh() Handles Me.Loaded
         '短时间内重复切回首页时不再重复检查主页更新，避免无意义的卡顿
-        If GetTimeMs() - LastRefreshTick < 8000 Then Return
+        If LastRefreshTick <> 0 AndAlso GetTimeMs() - LastRefreshTick < 8000 Then Return
         LastRefreshTick = GetTimeMs()
         RunInThread(
         Sub()
