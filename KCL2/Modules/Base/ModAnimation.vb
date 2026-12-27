@@ -1,4 +1,4 @@
-'动画引擎模块
+﻿'动画引擎模块
 '使用 Ani 作为方法或属性的开头，使用 Aa 作为单个动画对象的开头（便于自动补全）
 
 Imports System.Windows.Media.Effects
@@ -814,8 +814,9 @@ Public Module ModAnimation
                 Logger.Info("动画线程开始")
                 Do While True
                     '两帧之间的间隔时间
+                    '将动画刷新限制在约 60 FPS，避免低配设备上 UI 线程被高频动画回调占满而造成卡顿
                     Dim DeltaTime As Long = (GetTimeMs() - AniLastTick).Clamp(0, 100000)
-                    If DeltaTime < 3 Then GoTo Sleeper
+                    If DeltaTime < 16 Then GoTo Sleeper
                     AniLastTick = GetTimeMs()
                     '记录 FPS
                     If ModeDebug Then

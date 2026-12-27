@@ -1,4 +1,4 @@
-Imports System.Net.Sockets
+﻿Imports System.Net.Sockets
 
 Public Module ModNet
 
@@ -310,7 +310,8 @@ Retry:
     ''' </summary>
     Public ReadOnly Property NetTaskThreadLimit As Integer
         Get
-            Return Settings.Get(Of Integer)("ToolDownloadThread") + 1
+            '将实际生效的线程数上限限制为 64（加上主线程共 65），防止过高线程数导致下载时界面卡顿
+            Return Math.Min(Settings.Get(Of Integer)("ToolDownloadThread") + 1, 65)
         End Get
     End Property
     ''' <summary>

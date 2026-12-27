@@ -1,4 +1,4 @@
-Public Module ModWatcher
+﻿Public Module ModWatcher
 
     '对全体的监视
     Public McWatcherList As New List(Of Watcher)
@@ -360,6 +360,11 @@ Public Module ModWatcher
             '崩溃分析
             WatcherLog("Minecraft 已崩溃，将在 2 秒后开始崩溃分析", LogLevel.Error)
             Hint("检测到 Minecraft 出现错误，错误分析已开始……", HintType.Red)
+            Try
+                ModAiAngel.NotifyGameCrash(Instance)
+            Catch ex As Exception
+                Logger.Warn(ex, "通知 AIangel 失败")
+            End Try
             FeedbackInfo()
             RunInNewThread(
             Sub()

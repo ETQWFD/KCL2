@@ -1,4 +1,4 @@
-Public Class PageLoginMsSkin
+﻿Public Class PageLoginMsSkin
 
     Public Sub New()
         InitializeComponent()
@@ -35,6 +35,11 @@ Public Class PageLoginMsSkin
     Public Sub HidePanel(sender As Object, e As EventArgs) Handles PanData.MouseLeave
         If BtnEdit.ContextMenu.IsOpen OrElse BtnSkin.ContextMenu.IsOpen OrElse PanData.IsMouseOver Then Return
         AniStart(AaOpacity(PanButtons, -PanButtons.Opacity, 120), "PageLoginMsSkin Button")
+    End Sub
+
+    '3D 皮肤预览
+    Private Sub BtnSkin3D_Click(sender As Object, e As RoutedEventArgs) Handles BtnSkin3D.Click
+        MySkin3D.ShowPreview(Skin.Address)
     End Sub
 
     '修改账号信息

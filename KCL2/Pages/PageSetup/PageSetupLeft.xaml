@@ -36,5 +36,13 @@
                 </x:Array>
             </local:MyListItem.Buttons>
         </local:MyListItem>
+        <local:MyListItem x:Name="ItemAI" IsScaleAnimationEnabled="False" Tag="4" MinPaddingRight="35" Height="36" VerticalAlignment="Top" Title="AI 接口" Type="RadioBox"
+            LogoScale="0.8" Logo="M512 64c-18.4 0-34.6 10.6-42.2 27L377.4 276.2 146.8 204.6C129.5 199.2 110.7 203.2 97.2 214.9 83.8 226.7 78.4 245 81.8 262.8l53 272.1L87.6 626.5C74.7 641.7 74.7 663.7 87.6 678.9l47.2 91.6-53 272.1C78.4 1060.4 83.8 1078.7 97.2 1090.5 110.7 1102.2 129.5 1106.2 146.8 1100.8l230.6-71.6 92.4 185.2C477.4 1230.9 493.6 1241.5 512 1241.5s34.6-10.6 42.2-27l92.4-185.2 230.6 71.6c17.3 5.4 36.1 1.4 49.6-10.4 13.4-11.7 18.8-30 15.4-47.8l-53-272.1 47.2-91.6c12.9-15.2 12.9-37.2 0-52.4l-47.2-91.6 53-272.1c3.4-17.8-2-36.1-15.4-47.8-13.5-11.7-32.3-15.7-49.6-10.4l-230.6 71.6-92.4-185.2C546.6 74.6 530.4 64 512 64z M512 256.4c48.4 0 87.6 39.2 87.6 87.6s-39.2 87.6-87.6 87.6-87.6-39.2-87.6-87.6 39.2-87.6 87.6-87.6z">
+            <local:MyListItem.Buttons>
+                <x:Array Type="{x:Type local:MyIconButton}">
+                    <local:MyIconButton Tag="4" ToolTip="初始化本页设置" ToolTipService.InitialShowDelay="200" Click="Reset" Logo="M530 0c287 0 521 229 521 511s-233 511-521 511c-233 0-436-151-500-368a63 63 0 0 1 44-79 65 65 0 0 1 80 43c48 162 200 276 375 276 215 0 390-171 390-383s-174-383-390-383c-103 0-199 39-270 106l21-5a63 63 0 0 1 33 123l-157 42a65 65 0 0 1-90-42l-49-183a65 65 0 1 1 126-33l6 26A524 524 0 0 1 530 0z" LogoScale="0.9" />
+                </x:Array>
+            </local:MyListItem.Buttons>
+        </local:MyListItem>
     </StackPanel>
 </local:MyPageLeft>

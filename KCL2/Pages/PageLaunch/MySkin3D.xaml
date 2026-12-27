@@ -1,0 +1,22 @@
+<Window x:Class="KCL.MySkin3D"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:KCL"
+        Title="3D 皮肤预览 - KCL2" Height="580" Width="470" MinWidth="340" MinHeight="420"
+        WindowStartupLocation="CenterScreen" ResizeMode="CanResizeWithGrip"
+        Background="{DynamicResource ColorBrushWhite}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Viewport3D x:Name="Viewport" Grid.Row="0" ClipToBounds="True" Margin="0" />
+        <Border Grid.Row="1" Padding="14,8" Background="{DynamicResource ColorBrush7}">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <TextBlock Text="按住左键拖动旋转 · 滚轮缩放" VerticalAlignment="Center" Margin="0,0,16,0"
+                           Foreground="{DynamicResource ColorBrush1}" FontSize="12.5" />
+                <local:MyButton x:Name="BtnReset3D" Text="重置视角" Height="28" Width="92" Click="BtnReset3D_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

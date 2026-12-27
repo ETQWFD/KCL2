@@ -1,4 +1,4 @@
-Public Class PageSetupLeft
+﻿Public Class PageSetupLeft
 
     Private IsLoad As Boolean = False
     Private IsPageSwitched As Boolean = False '如果在 Loaded 前切换到其他页面，会导致触发 Loaded 时再次切换一次
@@ -9,6 +9,7 @@ Public Class PageSetupLeft
         If ItemUI.Checked AndAlso Settings.Get(Of Boolean)("UiHiddenSetupUi") Then IsHiddenPage = True
         If ItemSystem.Checked AndAlso Settings.Get(Of Boolean)("UiHiddenSetupSystem") Then IsHiddenPage = True
         If ItemLink.Checked AndAlso Settings.Get(Of Boolean)("UiHiddenSetupLink") Then IsHiddenPage = True
+        If ItemAI.Checked Then IsHiddenPage = False
         If PageSetupUI.HiddenForceShow Then IsHiddenPage = False
         '若页面错误，或尚未加载，则继续
         If IsLoad AndAlso Not IsHiddenPage Then Return
@@ -58,7 +59,7 @@ Public Class PageSetupLeft
     ''' <summary>
     ''' 勾选事件改变页面。
     ''' </summary>
-    Private Sub PageCheck(sender As MyListItem, e As EventArgs) Handles ItemLaunch.Check, ItemSystem.Check, ItemUI.Check, ItemLink.Check
+    Private Sub PageCheck(sender As MyListItem, e As EventArgs) Handles ItemLaunch.Check, ItemSystem.Check, ItemUI.Check, ItemLink.Check, ItemAI.Check
         '尚未初始化控件属性时，sender.Tag 为 Nothing，会跳过切换，且由于 PageID 默认为 0 而切换到第一个页面
         '若使用 IsLoaded，则会导致模拟点击不被执行（模拟点击切换页面时，控件的 IsLoaded 为 False）
         If sender.Tag IsNot Nothing Then PageChange(Val(sender.Tag))
@@ -82,6 +83,9 @@ Public Class PageSetupLeft
             Case FormMain.PageSubType.SetupSystem
                 If FrmSetupSystem Is Nothing Then FrmSetupSystem = New PageSetupSystem
                 Return FrmSetupSystem
+            Case FormMain.PageSubType.SetupAI
+                If FrmSetupAI Is Nothing Then FrmSetupAI = New PageSetupAI
+                Return FrmSetupAI
             Case Else
                 Throw New Exception("未知的设置子页面种类：" & ID)
         End Select
@@ -109,6 +113,9 @@ Public Class PageSetupLeft
                 Case FormMain.PageSubType.SetupSystem
                     If IsNothing(FrmSetupSystem) Then FrmSetupSystem = New PageSetupSystem
                     PageChangeRun(FrmSetupSystem)
+                Case FormMain.PageSubType.SetupAI
+                    If IsNothing(FrmSetupAI) Then FrmSetupAI = New PageSetupAI
+                    PageChangeRun(FrmSetupAI)
                 Case Else
                     Throw New Exception("未知的设置子页面种类：" & ID)
             End Select
@@ -168,6 +175,12 @@ Public Class PageSetupLeft
                     If IsNothing(FrmSetupLink) Then FrmSetupLink = New PageSetupLink
                     FrmSetupLink.Reset()
                     ItemLink.Checked = True
+                End If
+            Case FormMain.PageSubType.SetupAI
+                If MyMsgBox("是否要初始化 AI 接口页面的所有设置？该操作不可撤销。", "初始化确认",, "取消", IsWarn:=True) = 1 Then
+                    If IsNothing(FrmSetupAI) Then FrmSetupAI = New PageSetupAI
+                    FrmSetupAI.Reset()
+                    ItemAI.Checked = True
                 End If
         End Select
     End Sub

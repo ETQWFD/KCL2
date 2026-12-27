@@ -1,3 +1,4 @@
+﻿Imports System.Windows.Input
 Imports System.Windows.Threading
 
 Public Class PageLaunchRight
@@ -10,6 +11,20 @@ Public Class PageLaunchRight
         PanHint.Visibility =
             (BuildType <> BuildTypes.Release AndAlso VersionBranchMain = "Official" AndAlso
              CurrentRank < DonationRank.Rank23 AndAlso Not Settings.Get(Of Boolean)("HintSnapshot")).ToVisibility
+        'AIangel 初始化（只执行一次）
+        Static IsAiAngelInit As Boolean = False
+        If Not IsAiAngelInit Then
+            IsAiAngelInit = True
+            AddHandler TextAiAngelInput.KeyDown, AddressOf TextAiAngelInput_KeyDown
+        End If
+        If PendingAiCrashContext <> "" Then
+            Dim Pending = PendingAiCrashContext
+            PendingAiCrashContext = ""
+            HandleAiAngelCrash(Pending)
+        Else
+            Dim PendingFromModule = ModAiAngel.TakePendingCrashContext()
+            If PendingFromModule <> "" Then HandleAiAngelCrash(PendingFromModule)
+        End If
     End Sub
 
 #Region "主页"
@@ -17,7 +32,11 @@ Public Class PageLaunchRight
     ''' <summary>
     ''' 刷新主页。
     ''' </summary>
+    Private LastRefreshTick As Long = 0
     Private Sub Refresh() Handles Me.Loaded
+        '短时间内重复切回首页时不再重复检查主页更新，避免无意义的卡顿
+        If GetTimeMs() - LastRefreshTick < 8000 Then Return
+        LastRefreshTick = GetTimeMs()
         RunInThread(
         Sub()
             Try
@@ -221,6 +240,7 @@ Public Class PageLaunchRight
     ''' </summary>
     Private Sub ClearCache()
         LoadedContentHash = Nothing
+        LastRefreshTick = 0
         OnlineLoader.Input = ("", True)
         Settings.Set("CacheSavedPageUrl", "")
         Settings.Set("CacheSavedPageVersion", "")
@@ -287,6 +307,124 @@ Public Class PageLaunchRight
 
     Private LoadedContentHash As ULong? = Nothing
     Private LoadContentLock As New Object
+
+#End Region
+
+
+#Region "AIangel 崩溃修复助手"
+
+    Private AiAngelLogBuilder As New StringBuilder()
+    Private AiAngelBusy As Boolean = False
+    Private PendingAiCrashContext As String = ""
+    Private PendingAiCrashPending As Boolean = False
+
+    '由 ModAiAngel 在检测到游戏崩溃时调用（UI 线程）
+    Public Sub OnAiAngelGameCrashed(Context As String)
+        If Not IsLoaded Then
+            PendingAiCrashContext = Context
+            PendingAiCrashPending = True
+            Return
+        End If
+        HandleAiAngelCrash(Context)
+    End Sub
+
+    Private Sub HandleAiAngelCrash(Context As String)
+        PanAiAngel.Visibility = Visibility.Visible
+        PendingAiCrashContext = Context
+        PendingAiCrashPending = True
+        AppendAiLog("检测到 Minecraft 崩溃，已收集崩溃报告与最近日志。")
+        If ModAiAngel.IsConfigured() Then
+            LabAiAngelStatus.Text = "崩溃证据已收集，AIangel 准备就绪。点击“一键诊断”或直接“发送”即可让 AI 分析并修复 KCL2 自身问题。"
+            If Settings.Get(Of Boolean)("AiAngelAutoDiagnose") Then RunAiAngelDiagnose()
+        Else
+            LabAiAngelStatus.Text = "检测到 Minecraft 崩溃，但尚未配置 AI 接口。请先到 设置 → AI 接口 填写接口地址、API Key 与模型名称。"
+        End If
+    End Sub
+
+    Private Sub AppendAiLog(Line As String)
+        AiAngelLogBuilder.AppendLine(Line)
+        If AiAngelLogBuilder.Length > 30000 Then AiAngelLogBuilder.Remove(0, AiAngelLogBuilder.Length - 30000)
+        TextAiAngelLog.Text = AiAngelLogBuilder.ToString()
+        TextAiAngelLog.ScrollToEnd()
+    End Sub
+
+    Private Sub RunAiAngelPrompt(Prompt As String)
+        If AiAngelBusy Then
+            Hint("AIangel 正在处理中，请稍候……", HintType.Blue, False)
+            Return
+        End If
+        If Not ModAiAngel.IsConfigured() Then
+            LabAiAngelStatus.Text = "尚未配置 AI 接口，请先在 设置 → AI 接口 中填写接口地址与模型名称。"
+            Hint("尚未配置 AI 接口，请先到 设置 → AI 接口 配置。", HintType.Red, False)
+            Return
+        End If
+        AiAngelBusy = True
+        BtnAiAngelSend.IsEnabled = False
+        BtnAiAngelDiagnose.IsEnabled = False
+        LabAiAngelStatus.Text = "AIangel 正在分析并修复，请稍候……"
+        AppendAiLog("我：" & Prompt)
+        ModAiAngel.Ask(Prompt,
+            Sub(Line As String)
+                RunInUi(
+                Sub()
+                    If PanAiAngel IsNot Nothing Then AppendAiLog("· " & Line)
+                End Sub)
+            End Sub,
+            Sub(Reply As String, Success As Boolean)
+                RunInUi(
+                Sub()
+                    AiAngelBusy = False
+                    BtnAiAngelSend.IsEnabled = True
+                    BtnAiAngelDiagnose.IsEnabled = True
+                    AppendAiLog("AIangel：" & Reply)
+                    LabAiAngelStatus.Text = If(Success, "AIangel 已完成处理，修复记录见下方。可继续追问或再次点击“一键诊断”。", "AIangel 请求失败，请检查接口配置与网络。")
+                End Sub)
+            End Sub)
+    End Sub
+
+    Private Sub RunAiAngelDiagnose()
+        If PendingAiCrashPending AndAlso PendingAiCrashContext <> "" Then
+            Dim Context As String = PendingAiCrashContext
+            PendingAiCrashPending = False
+            Dim Prompt As String =
+                "检测到 Minecraft 游戏崩溃。请分析下面的崩溃证据，并调用工具检查 KCL2 启动器状态、配置和日志，找出可修复的问题并执行修复，最后说明原因与验证结果。" &
+                vbCrLf & "===== 崩溃证据（可能已截断）=====" & vbCrLf &
+                If(Context.Length > 6000, Context.Substring(0, 6000) & vbCrLf & "…（已截断）", Context)
+            RunAiAngelPrompt(Prompt)
+        Else
+            RunAiAngelPrompt("请检查 KCL2 启动器的当前状态：依次读取启动器状态、关键设置与最近的启动器日志，判断是否存在会导致卡顿、崩溃或主页加载异常的问题，并调用工具修复 KCL2 自身的问题，最后说明原因与验证结果。")
+        End If
+    End Sub
+
+    Private Sub BtnAiAngel_Click(sender As Object, e As MouseButtonEventArgs)
+        PanAiAngel.Visibility = If(PanAiAngel.Visibility = Visibility.Visible, Visibility.Collapsed, Visibility.Visible)
+    End Sub
+
+    Private Sub BtnAiAngelClose_Click(sender As Object, e As MouseButtonEventArgs)
+        PanAiAngel.Visibility = Visibility.Collapsed
+    End Sub
+
+    Private Sub BtnAiAngelDiagnose_Click(sender As Object, e As MouseButtonEventArgs)
+        PanAiAngel.Visibility = Visibility.Visible
+        RunAiAngelDiagnose()
+    End Sub
+
+    Private Sub BtnAiAngelSend_Click(sender As Object, e As MouseButtonEventArgs)
+        Dim InputText As String = TextAiAngelInput.Text.Trim()
+        If InputText = "" Then
+            Hint("请输入要告诉 AIangel 的问题，例如：启动后闪退、启动很卡。", HintType.Blue, False)
+            Return
+        End If
+        TextAiAngelInput.Text = ""
+        RunAiAngelPrompt(InputText)
+    End Sub
+
+    Private Sub TextAiAngelInput_KeyDown(sender As Object, e As KeyEventArgs)
+        If e.Key = Key.Enter Then
+            e.Handled = True
+            BtnAiAngelSend_Click(Nothing, Nothing)
+        End If
+    End Sub
 
 #End Region
 

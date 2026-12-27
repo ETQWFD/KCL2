@@ -1,0 +1,61 @@
+<local:MyPageRight
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:KCL" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d" x:Class="PageSetupAI"
+    PanScroll="PanBack">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10">
+            <local:MyCard Margin="0,15" Title="AIangel 接口">
+                <StackPanel Margin="25,37,25,15">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="7" />
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="7" />
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="10" />
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="12" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" Text="接口地址" Margin="0,0,25,0" />
+                        <local:MyTextBox x:Name="TextAiBaseUrl" Grid.Column="1" local:SettingService.Key="AiAngelBaseUrl"
+                                         HintText="例如 https://api.openai.com/v1" MaxLength="300"
+                                         ToolTip="OpenAI 兼容接口的 Base URL。系统会自动在末尾拼接 /chat/completions；也可以直接填写完整的 /chat/completions 地址。" />
+                        <TextBlock Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Left" Text="API Key" Margin="0,0,25,0" />
+                        <local:MyTextBox x:Name="TextAiApiKey" Grid.Row="2" Grid.Column="1" local:SettingService.Key="AiAngelApiKey"
+                                         HintText="本地模型无需密钥时可留空" MaxLength="300"
+                                         ToolTip="保存时会加密存储。请求时作为 Authorization: Bearer &lt;Key&gt; 发送；留空则不发送该请求头。" />
+                        <TextBlock Grid.Row="4" VerticalAlignment="Center" HorizontalAlignment="Left" Text="模型名称" Margin="0,0,25,0" />
+                        <local:MyTextBox x:Name="TextAiModel" Grid.Row="4" Grid.Column="1" local:SettingService.Key="AiAngelModel"
+                                         HintText="例如 gpt-4o-mini、deepseek-chat、qwen2.5" MaxLength="120"
+                                         ToolTip="要调用的模型名称，需支持 OpenAI 格式的 tools（函数调用）。" />
+                        <local:MyCheckBox x:Name="CheckAiAutoDiagnose" Grid.Row="6" Grid.Column="1" Height="28"
+                                          local:SettingService.Key="AiAngelAutoDiagnose"
+                                          Text="检测到 Minecraft 崩溃后自动开始诊断"
+                                          ToolTip="开启后，游戏崩溃时 AIangel 会自动收集崩溃报告并请求 AI 给出修复方案；关闭后仅提示，需要手动点击“一键诊断”。" />
+                        <StackPanel Grid.Row="8" Grid.ColumnSpan="2" Orientation="Horizontal">
+                            <local:MyButton x:Name="BtnAiTest" Text="测试连接" Height="30" MinWidth="110" Padding="13,0" Click="BtnAiTest_Click" />
+                            <local:MyButton x:Name="BtnAiResetChat" Text="清空对话" Height="30" MinWidth="110" Padding="13,0" Margin="12,0,0,0" Click="BtnAiResetChat_Click" />
+                        </StackPanel>
+                        <TextBlock x:Name="LabAiTestResult" Grid.Row="9" Grid.ColumnSpan="2" Margin="0,12,0,0" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource ColorBrush1}" FontSize="12.5" Text="" />
+                    </Grid>
+                </StackPanel>
+            </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="使用说明">
+                <StackPanel Margin="25,37,25,18">
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource ColorBrush1}" LineHeight="22"
+                               Text="AIangel 位于启动页右下角，是 KCL2 内置的崩溃修复助手。&#xa;1. 在上方填写任意 OpenAI 兼容接口（OpenAI、DeepSeek、通义千问、Ollama、LM Studio 等）的地址、API Key 与模型名称。&#xa;2. 当 Minecraft 崩溃或启动器出现问题时，点击 AIangel，再点“一键诊断”，AI 会读取 KCL2 状态、日志与游戏崩溃报告，并调用内置工具修复 KCL2 自身的配置与缓存。&#xa;3. AI 只能操作 KCL2 自身的设置、缓存和日志备份，无法修改系统、其他软件或游戏文件。&#xa;4. 请确认所用模型支持 Function Calling / Tools，否则 AI 无法调用修复工具。" />
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

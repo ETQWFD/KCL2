@@ -1,4 +1,4 @@
-Public Class MySkin
+﻿Public Class MySkin
 
     '事件
     Public Event Click(sender As Object, e As MouseButtonEventArgs)
@@ -38,6 +38,11 @@ Public Class MySkin
             IsSkinMouseDown = False
             RaiseEvent Click(sender, e)
         End If
+    End Sub
+
+    '3D 皮肤预览
+    Private Sub BtnSkin3D_Click() Handles BtnSkin3D.Click
+        MySkin3D.ShowPreview(Address)
     End Sub
 
     '保存皮肤
