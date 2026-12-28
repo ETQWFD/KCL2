@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T08:47:35.323946+00:00",
+  "generated_at": "2026-12-28T19:52:09.300797+00:00",
   "repos": {
     "kcl2": {
       "repo": "ETQWFD/KCL2",
@@ -8,8 +8,8 @@
       "prerelease": false,
       "published_at": "2026-12-27T05:34:41Z",
       "html_url": "https://github.com/ETQWFD/KCL2/releases/tag/continuous",
-      "latest_downloads": 21,
-      "total_downloads": 21,
+      "latest_downloads": 25,
+      "total_downloads": 25,
       "assets": [
         {
           "name": "KCL2-portable.zip",
@@ -19,7 +19,7 @@
         },
         {
           "name": "KCL2.exe",
-          "download_count": 15,
+          "download_count": 19,
           "size": 5707264,
           "updated_at": "2026-12-27T05:34:40Z"
         },
@@ -75,7 +75,7 @@
       "published_at": "2026-10-21T14:18:30Z",
       "html_url": "https://github.com/ETQWFD/KCL-Mobile/releases/tag/continuous",
       "latest_downloads": 5,
-      "total_downloads": 290,
+      "total_downloads": 300,
       "assets": [
         {
           "name": "KCL-Mobile.apk",
