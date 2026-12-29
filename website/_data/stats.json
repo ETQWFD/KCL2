@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T02:50:02.407708+00:00",
+  "generated_at": "2026-12-29T10:34:38.887782+00:00",
   "repos": {
     "kcl2": {
       "repo": "ETQWFD/KCL2",
@@ -8,18 +8,18 @@
       "prerelease": false,
       "published_at": "2026-12-27T05:34:41Z",
       "html_url": "https://github.com/ETQWFD/KCL2/releases/tag/continuous",
-      "latest_downloads": 25,
-      "total_downloads": 25,
+      "latest_downloads": 27,
+      "total_downloads": 27,
       "assets": [
         {
           "name": "KCL2-portable.zip",
-          "download_count": 5,
+          "download_count": 6,
           "size": 2590905,
           "updated_at": "2026-12-27T05:34:34Z"
         },
         {
           "name": "KCL2.exe",
-          "download_count": 19,
+          "download_count": 20,
           "size": 5707264,
           "updated_at": "2026-12-27T05:34:40Z"
         },
