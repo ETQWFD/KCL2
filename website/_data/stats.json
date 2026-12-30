@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T15:28:08.748707+00:00",
+  "generated_at": "2026-12-30T23:43:49.966930+00:00",
   "repos": {
     "kcl2": {
       "repo": "ETQWFD/KCL2",
@@ -75,7 +75,7 @@
       "published_at": "2026-10-21T14:18:30Z",
       "html_url": "https://github.com/ETQWFD/KCL-Mobile/releases/tag/continuous",
       "latest_downloads": 5,
-      "total_downloads": 300,
+      "total_downloads": 302,
       "assets": [
         {
           "name": "KCL-Mobile.apk",
